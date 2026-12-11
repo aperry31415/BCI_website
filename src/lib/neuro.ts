@@ -54,6 +54,29 @@ export function makePopulation(n: number, seed = 1): Neuron[] {
   return neurons;
 }
 
+/** The golden angle: successive multiples of it never fall near each other, so
+ *  *every* prefix of the sequence is spread around the circle. */
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * A fixed pool of neurons, built so that taking the first `n` of them gives a
+ * well-spread population for any n. Growing the population then *adds* a
+ * neuron instead of redrawing all of them.
+ */
+export function makeStablePopulation(max = 100, seed = 7): Neuron[] {
+  const rand = mulberry32(seed);
+  const out: Neuron[] = [];
+  for (let i = 0; i < max; i++) {
+    out.push({
+      id: i,
+      pd: (i * GOLDEN) % TAU,
+      b0: 20 + rand() * 10,
+      b1: 12 + rand() * 10,
+    });
+  }
+  return out;
+}
+
 /** Deterministic PRNG so demos are reproducible across renders. */
 export function mulberry32(a: number) {
   return function () {

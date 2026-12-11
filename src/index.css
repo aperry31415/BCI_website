@@ -1,90 +1,233 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fbfaf6;
-  --bg-raised: #ffffff;
-  --bg-sunken: #f2efe6;
-  --text: #20232b;
-  --text-muted: #5b6072;
-  --text-faint: #8b8f9e;
-  --border: #e4e0d2;
-  --accent: #5b4af0;
-  --accent-soft: rgba(91, 74, 240, 0.1);
-  --accent-2: #e8603c;
-  --accent-2-soft: rgba(232, 96, 60, 0.12);
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --serif: "Fraunces", "Iowan Old Style", "Georgia", serif;
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14151b;
-    --bg-raised: #1b1d26;
-    --bg-sunken: #0f1016;
-    --text: #e8e7ef;
-    --text-muted: #9a9cae;
-    --text-faint: #686b7d;
-    --border: #2a2c38;
-    --accent: #8f7dff;
-    --accent-soft: rgba(143, 125, 255, 0.14);
-    --accent-2: #ff8a66;
-    --accent-2-soft: rgba(255, 138, 102, 0.14);
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: #000;
+  color: #fff;
   font-family: var(--sans);
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-::selection {
-  background: var(--accent-soft);
-  color: var(--accent);
+/* Light mode. Every scene is line-art on black, so the whole shell is flipped
+   rather than re-coloured piece by piece; anything that is already light (the
+   video, the whiteboards) pre-flips itself so the two cancel out. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] body {
+  background: #e9e6e0;
+}
+
+:root[data-theme="light"] #shell,
+:root[data-theme="light"] .keep-colour {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* a few slides are the dark itself — they stay black whatever the setting */
+:root[data-theme="light"] #shell.force-dark,
+:root[data-theme="light"] #shell.force-dark .keep-colour {
+  filter: none;
 }
 
 .font-serif-display {
   font-family: var(--serif);
 }
 
-/* KaTeX sizing tweaks so block math breathes nicely */
-.katex-display {
-  margin: 1.25em 0 !important;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 2px;
+@keyframes dash-travel {
+  to {
+    stroke-dashoffset: -30;
+  }
 }
 
-.katex {
-  font-size: 1.08em;
+/* dashes march from the start of the path toward its end */
+.dash-travel {
+  animation: dash-travel 0.85s linear infinite;
 }
 
-a {
-  color: var(--accent);
+@keyframes breathe {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.72;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+.breathe {
+  animation: breathe 3.6s ease-in-out infinite alternate;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+/* ---- neurons passing a signal down the chain ----
+   The pulse paths carry pathLength="100", so the dash offsets below are in
+   percent-of-path units and work whatever the real path length is. */
+@keyframes axon-fire {
+  0% {
+    stroke-dashoffset: 16;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  22% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+  25%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
 }
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 999px;
+
+.axon-pulse {
+  stroke-dasharray: 16 200;
+  animation: axon-fire var(--chain, 3.6s) linear infinite;
+  animation-delay: var(--fire-at, 0s);
+  opacity: 0;
+}
+
+@keyframes soma-fire {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.soma-fire {
+  animation: soma-fire var(--chain, 3.6s) linear infinite;
+  animation-delay: var(--fire-at, 0s);
+  opacity: 0;
+}
+
+/* ---- icons on the BCI definition slide ---- */
+@keyframes trace-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-55px);
+  }
+}
+
+.trace-scroll {
+  animation: trace-scroll 1.6s linear infinite;
+}
+
+@keyframes tip-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+.tip-blink {
+  animation: tip-blink 1.9s ease-in-out infinite;
+  animation-delay: var(--fire-at, 0s);
+}
+
+@keyframes arm-reach {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+
+.arm-reach {
+  transform-box: view-box;
+  animation: arm-reach 3.4s ease-in-out infinite;
+}
+
+@keyframes grip-open {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45%,
+  70% {
+    transform: rotate(var(--grip, 11deg));
+  }
+}
+
+.grip-top,
+.grip-bottom {
+  transform-box: view-box;
+  animation: grip-open 3.4s ease-in-out infinite;
+}
+
+.grip-top {
+  --grip: 15deg;
+}
+
+.grip-bottom {
+  --grip: -15deg;
+}
+
+/* ---- the array-placement and tuning slides ---- */
+@keyframes target-pulse {
+  from {
+    opacity: 0.34;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+
+.target-pulse {
+  animation: target-pulse 2.2s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .dash-travel {
+    animation: none;
+  }
+
+  .axon-pulse,
+  .soma-fire,
+  .trace-scroll,
+  .tip-blink,
+  .arm-reach,
+  .grip-top,
+  .grip-bottom,
+  .target-pulse {
+    animation: none;
+  }
 }
